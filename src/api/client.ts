@@ -70,6 +70,10 @@ export function confirmOrder(token: string, order: Order, key: string) {
   return post<{ confirmationId: string; order: Order }>(`/orders/${order.orderId}/confirmation`, payment, key, token)
 }
 
+export function cancelOrder(token: string, order: Order, key: string) {
+  return post<Order>(`/orders/${order.orderId}/cancellation`, { storeId: order.storeId }, key, token)
+}
+
 export function listOrders(token: string, storeId: number, page: number, signal?: AbortSignal) {
   const query = new URLSearchParams({ storeId: String(storeId), page: String(page), size: '10' })
   return request<OrderPage>(`/orders?${query}`, { signal }, token)

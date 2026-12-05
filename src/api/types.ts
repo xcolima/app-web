@@ -70,6 +70,7 @@ export interface Order {
   expiresAt: string | null
   confirmedAt: string | null
   cancelledAt: string | null
+  cancellationReason: 'REQUESTED' | 'EXPIRED' | null
   rejectionReason: string | null
   confirmation: { confirmationId: string; result: 'ACCEPTED' | 'REJECTED'; reason: string | null } | null
 }

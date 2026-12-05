@@ -75,6 +75,25 @@ export interface Order {
   confirmation: { confirmationId: string; result: 'ACCEPTED' | 'REJECTED'; reason: string | null } | null
 }
 
+export interface Notification {
+  id: number
+  type: 'ORDER_CREATED' | 'ORDER_CONFIRMED' | 'ORDER_CANCELLED' | 'ORDER_REJECTED'
+  orderId: string
+  title: string
+  message: string
+  createdAt: string
+  read: boolean
+}
+
+export interface NotificationPage {
+  items: Notification[]
+  page: number
+  size: number
+  totalItems: number
+  totalPages: number
+  unread: number
+}
+
 export interface OrderPage {
   items: Order[]
   page: number

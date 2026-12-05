@@ -2,14 +2,17 @@ import { useState } from 'react'
 import type { Session } from '@/api/types'
 import { useCarts } from '@/cart'
 import { Logo } from '@/components/Logo'
+import { NotificationBell } from '@/components/NotificationBell'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { useUnread } from '@/notifications'
 import { CartPage } from './CartPage'
 import { CatalogPage } from './CatalogPage'
+import { NotificationsPage } from './NotificationsPage'
 import { OrderPage } from './OrderPage'
 import { OrdersPage } from './OrdersPage'
 
-type Section = 'catalog' | 'cart' | 'orders'
+type Section = 'catalog' | 'cart' | 'orders' | 'notifications'
 type View = { name: Section } | { name: 'order'; orderId: string }
 
 interface Props {
@@ -40,6 +43,7 @@ export function ShopPage({ session, onLogout }: Props) {
   const [sending, setSending] = useState(false)
   const carts = useCarts(user.id)
   const cart = carts.cartOf(storeId ?? 0)
+  const unread = useUnread(session.accessToken, storeId ?? 0, view.name, onLogout)
 
   const tab = (name: Section, label: string) => {
     const active = view.name === name || (name === 'orders' && view.name === 'order')
@@ -63,7 +67,17 @@ export function ShopPage({ session, onLogout }: Props) {
         <span className="ml-auto text-sm text-muted-foreground">
           {user.fullName} · {user.jobTitle}
         </span>
-        <Button variant="outline" size="sm" onClick={() => onLogout()}>Salir</Button>
+        <div className="ml-auto flex items-center gap-3 sm:ml-0">
+          {storeId && (
+            <NotificationBell
+              unread={unread.count}
+              active={view.name === 'notifications'}
+              disabled={sending}
+              onClick={() => setView({ name: 'notifications' })}
+            />
+          )}
+          <Button variant="outline" size="sm" onClick={() => onLogout()}>Salir</Button>
+        </div>
       </header>
       <main className="mx-auto max-w-5xl p-4">
         {!storeId && <p>Tu usuario no tiene ferreterías asignadas.</p>}
@@ -122,6 +136,17 @@ export function ShopPage({ session, onLogout }: Props) {
                 key={storeId}
                 session={session}
                 storeId={storeId}
+                onOpen={(orderId) => setView({ name: 'order', orderId })}
+                onLogout={onLogout}
+              />
+            )}
+            {view.name === 'notifications' && (
+              <NotificationsPage
+                key={storeId}
+                session={session}
+                storeId={storeId}
+                unread={unread.count}
+                onRead={unread.refresh}
                 onOpen={(orderId) => setView({ name: 'order', orderId })}
                 onLogout={onLogout}
               />

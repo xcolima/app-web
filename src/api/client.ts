@@ -1,4 +1,4 @@
-import type { Brand, Order, OrderPage, ProductPage, Session } from './types'
+import type { Brand, NotificationPage, Order, OrderPage, ProductPage, Session } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -20,6 +20,7 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
     const problem = (await response.json().catch(() => null)) as { reason?: string } | null
     throw new ApiError(response.status, problem?.reason)
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -81,4 +82,21 @@ export function listOrders(token: string, storeId: number, page: number, signal?
 
 export function getOrder(token: string, storeId: number, orderId: string, signal?: AbortSignal) {
   return request<Order>(`/orders/${orderId}?storeId=${storeId}`, { signal }, token)
+}
+
+export function listNotifications(token: string, storeId: number, page: number, signal?: AbortSignal) {
+  const query = new URLSearchParams({ storeId: String(storeId), page: String(page), size: '10' })
+  return request<NotificationPage>(`/notifications?${query}`, { signal }, token)
+}
+
+export function countUnread(token: string, storeId: number, signal?: AbortSignal) {
+  return request<{ unread: number }>(`/notifications/unread-count?storeId=${storeId}`, { signal }, token)
+}
+
+export function markRead(token: string, storeId: number, notificationId: number) {
+  return request<void>(`/notifications/${notificationId}/read?storeId=${storeId}`, { method: 'PUT' }, token)
+}
+
+export function markAllRead(token: string, storeId: number) {
+  return request<void>(`/notifications/read-all?storeId=${storeId}`, { method: 'POST' }, token)
 }

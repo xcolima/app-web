@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, cancelOrder, confirmOrder, getOrder } from '@/api/client'
 import type { Order, Session } from '@/api/types'
+import { BackButton } from '@/components/BackButton'
+import { ErrorBanner, Loading } from '@/components/Feedback'
+import { OrderProgress } from '@/components/OrderProgress'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { clock, money } from '@/lib/format'
+import { clock, dateTime, money } from '@/lib/format'
 import { errorMessage, reasonMessage, SESSION_EXPIRED } from '@/lib/messages'
 
 interface Props {
   session: Session
   storeId: number
   orderId: string
+  backLabel: string
   onBack: () => void
   onLogout: (reason?: string) => void
 }
@@ -20,7 +23,7 @@ function secondsLeft(order: Order | undefined, now: number) {
   return Math.max(0, Math.ceil((Date.parse(order.expiresAt) - now) / 1000))
 }
 
-export function OrderPage({ session, storeId, orderId, onBack, onLogout }: Props) {
+export function OrderPage({ session, storeId, orderId, backLabel, onBack, onLogout }: Props) {
   const { accessToken } = session
   const [order, setOrder] = useState<Order>()
   const [error, setError] = useState('')
@@ -107,73 +110,87 @@ export function OrderPage({ session, storeId, orderId, onBack, onLogout }: Props
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <Button variant="link" className="px-0" onClick={onBack}>← Mis órdenes</Button>
-      {!order && !error && <p className="text-muted-foreground">Cargando…</p>}
-      {error && <p role="alert" className="mb-3 text-destructive">{error}</p>}
+    <>
+      <BackButton label={backLabel} onClick={onBack} />
+      {!order && !error && <Loading count={1} className="h-72" />}
+      {error && <ErrorBanner message={error} />}
       {order && (
-        <Card>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-xl font-bold">{order.orderId}</h1>
-              <StatusBadge status={order.status} />
-            </div>
-            <ul className="divide-y">
-              {order.lines.map((line) => (
-                <li key={line.productId} className="flex justify-between gap-3 py-2">
-                  <span>{line.quantity} × {line.name ?? `Producto ${line.productId}`}</span>
-                  {line.lineTotal !== null && <b>{money(line.lineTotal, order.currency)}</b>}
-                </li>
-              ))}
-            </ul>
-            {order.total !== null && (
-              <div className="flex justify-between text-xl font-bold">
-                <span>Total</span>
-                <span>{money(order.total, order.currency)}</span>
-              </div>
-            )}
-            {order.status === 'PENDING' && <p>Estamos reservando el stock…</p>}
-            {order.status === 'CREATED' && (
-              <>
-                <p className="text-center text-sm text-muted-foreground">Tiempo para pagar</p>
-                <p role="timer" className="text-center text-4xl font-bold text-amber-700">{clock(left)}</p>
-                <Button disabled={paying || cancelling || left === 0} onClick={() => void pay(order)}>
-                  {paying ? 'Pagando…' : 'Pagar (simulado)'}
-                </Button>
-                {!asking && (
-                  <Button variant="outline" disabled={paying || left === 0} onClick={() => setAsking(true)}>
-                    Anular orden
-                  </Button>
-                )}
-                {asking && (
-                  <div className="flex flex-col gap-2 rounded-md border border-destructive p-3">
-                    <p>¿Anular esta orden? Se liberará el stock y no podrás pagarla.</p>
-                    <div className="flex gap-2">
-                      <Button variant="destructive" disabled={cancelling} onClick={() => void cancel(order)}>
-                        {cancelling ? 'Anulando…' : 'Sí, anular'}
-                      </Button>
-                      <Button variant="outline" disabled={cancelling} onClick={() => setAsking(false)}>Volver</Button>
+        <>
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <h1 className="text-xl font-semibold">{order.orderId}</h1>
+            <StatusBadge status={order.status} />
+            <p className="w-full text-sm text-muted-foreground">Creada el {dateTime(order.createdAt)}</p>
+          </div>
+          <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
+            <section className="rounded-xl bg-card py-1">
+              <h2 className="px-5 pt-3 pb-1 font-semibold">Productos</h2>
+              <ul className="px-5">
+                {order.lines.map((line) => (
+                  <li key={line.productId} className="flex justify-between gap-3 py-3">
+                    <div>
+                      <p className="font-medium">{line.name ?? `Producto ${line.productId}`}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {line.quantity} × {line.unitPrice !== null ? money(line.unitPrice, order.currency) : 'precio pendiente'}
+                      </p>
                     </div>
+                    {line.lineTotal !== null && <span className="font-semibold">{money(line.lineTotal, order.currency)}</span>}
+                  </li>
+                ))}
+              </ul>
+              {order.total !== null && (
+                <p className="flex items-baseline justify-between px-5 py-4">
+                  <span className="font-semibold">Total</span>
+                  <span className="text-2xl font-semibold">{money(order.total, order.currency)}</span>
+                </p>
+              )}
+            </section>
+            <aside className="order-first flex flex-col gap-4 rounded-xl bg-card p-5 lg:order-none">
+              <OrderProgress status={order.status} />
+              {order.status === 'PENDING' && <p>Estamos reservando el stock…</p>}
+              {order.status === 'CREATED' && (
+                <>
+                  <div className="rounded-lg bg-warning/10 py-4 text-center">
+                    <p className="text-sm text-warning">Tiempo para pagar</p>
+                    <p role="timer" className="text-4xl font-semibold tracking-tight text-warning tabular-nums">{clock(left)}</p>
                   </div>
-                )}
-              </>
-            )}
-            {order.status === 'CONFIRMED' && (
-              <p className="text-green-700">
-                Pago validado. Tu orden está confirmada{order.confirmation && ` (${order.confirmation.confirmationId})`}.
-              </p>
-            )}
-            {order.status === 'CANCELLED' && (
-              <p className="text-destructive">
-                {order.cancellationReason === 'REQUESTED'
-                  ? 'Anulaste esta orden y se liberó el stock.'
-                  : reasonMessage('ORDER_EXPIRED')}
-              </p>
-            )}
-            {order.status === 'REJECTED' && <p className="text-destructive">{reasonMessage(order.rejectionReason)}</p>}
-          </CardContent>
-        </Card>
+                  <Button size="lg" disabled={paying || cancelling || left === 0} onClick={() => void pay(order)}>
+                    {paying ? 'Pagando…' : 'Pagar (simulado)'}
+                  </Button>
+                  {!asking && (
+                    <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={paying || left === 0} onClick={() => setAsking(true)}>
+                      Anular orden
+                    </Button>
+                  )}
+                  {asking && (
+                    <div className="flex flex-col gap-3 rounded-lg bg-destructive/10 p-3 text-sm">
+                      <p>¿Anular esta orden? Se liberará el stock y no podrás pagarla.</p>
+                      <div className="flex gap-2">
+                        <Button variant="destructive" size="sm" disabled={cancelling} onClick={() => void cancel(order)}>
+                          {cancelling ? 'Anulando…' : 'Sí, anular'}
+                        </Button>
+                        <Button variant="outline" size="sm" disabled={cancelling} onClick={() => setAsking(false)}>Volver</Button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              {order.status === 'CONFIRMED' && (
+                <p className="text-success">
+                  Pago validado. Tu orden está confirmada{order.confirmation && ` (${order.confirmation.confirmationId})`}.
+                </p>
+              )}
+              {order.status === 'CANCELLED' && (
+                <p className="text-muted-foreground">
+                  {order.cancellationReason === 'REQUESTED'
+                    ? 'Anulaste esta orden y se liberó el stock.'
+                    : reasonMessage('ORDER_EXPIRED')}
+                </p>
+              )}
+              {order.status === 'REJECTED' && <p className="text-destructive">{reasonMessage(order.rejectionReason)}</p>}
+            </aside>
+          </div>
+        </>
       )}
-    </div>
+    </>
   )
 }

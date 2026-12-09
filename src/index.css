@@ -1,25 +1,57 @@
 @import "tailwindcss";
 
+/* Calm flat glass: space and cards give structure, not lines. Lime fills carry ink text; --brand is the lime that reads as text. */
 :root {
-  --radius: 0.375rem;
-  --background: #f8fafc;
-  --foreground: #1e293b;
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #f3f5ef;
+  --foreground: #0e1116;
   --card: #ffffff;
-  --card-foreground: #1e293b;
+  --card-foreground: #0e1116;
   --popover: #ffffff;
-  --popover-foreground: #1e293b;
-  --primary: #c2410c;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #1e293b;
-  --destructive: #b91c1c;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #c2410c;
+  --popover-foreground: #0e1116;
+  --primary: #c6f135;
+  --primary-foreground: #0e1116;
+  --secondary: rgb(14 17 22 / 0.06);
+  --secondary-foreground: #0e1116;
+  --muted: rgb(14 17 22 / 0.06);
+  --muted-foreground: #5b5f69;
+  --accent: rgb(14 17 22 / 0.06);
+  --accent-foreground: #0e1116;
+  --destructive: #c4262b;
+  --border: rgb(14 17 22 / 0.08);
+  --input: rgb(14 17 22 / 0.12);
+  --brand: #4b6a00;
+  --brand-soft: rgb(198 241 53 / 0.38);
+  --ring: #4b6a00;
+  --success: #1e7b45;
+  --warning: #9a5700;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #0e1116;
+  --foreground: #f3f5ef;
+  --card: #171b22;
+  --card-foreground: #f3f5ef;
+  --popover: #1f242d;
+  --popover-foreground: #f3f5ef;
+  --primary: #c6f135;
+  --primary-foreground: #0e1116;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f3f5ef;
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: #b4b8c2;
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #f3f5ef;
+  --destructive: #ff8a85;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.14);
+  --brand: #c6f135;
+  --brand-soft: rgb(198 241 53 / 0.14);
+  --ring: #c6f135;
+  --success: #6fd08c;
+  --warning: #ffc061;
 }
 
 @theme inline {
@@ -30,6 +62,8 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -41,11 +75,16 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
 }
 
 @layer base {
+  /* Short and long pages stay centered at the same place */
+  html { scrollbar-gutter: stable; scroll-behavior: smooth; }
   * { @apply border-border; }
-  body { @apply bg-background text-foreground; }
+  body { @apply bg-background text-foreground antialiased; }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 }

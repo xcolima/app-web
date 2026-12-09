@@ -1,9 +1,11 @@
+import { ChevronRight, ClipboardList } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ApiError, listOrders } from '@/api/client'
 import type { OrderPage, Session } from '@/api/types'
+import { EmptyState, ErrorBanner, Loading } from '@/components/Feedback'
+import { PageHeader } from '@/components/PageHeader'
+import { Pagination } from '@/components/Pagination'
 import { StatusBadge } from '@/components/StatusBadge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { dateTime, money } from '@/lib/format'
 import { errorMessage, SESSION_EXPIRED } from '@/lib/messages'
 
@@ -37,50 +39,38 @@ export function OrdersPage({ session, storeId, onOpen, onLogout }: Props) {
 
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold">Mis órdenes</h1>
-      {error && (
-        <div role="alert" className="flex items-center gap-3 text-destructive">
-          <p>{error}</p>
-          <Button variant="outline" size="sm" onClick={() => setAttempt(attempt + 1)}>Reintentar</Button>
-        </div>
-      )}
-      {!error && !orders && <p className="text-muted-foreground">Cargando…</p>}
-      {orders?.totalItems === 0 && <p>Esta ferretería todavía no tiene órdenes.</p>}
+      <PageHeader title="Mis órdenes" detail={orders && `${orders.totalItems} en total`} />
+      {error && <ErrorBanner message={error} onRetry={() => setAttempt(attempt + 1)} />}
+      {!error && !orders && <div className="flex flex-col gap-3"><Loading count={4} className="h-20" /></div>}
+      {orders?.totalItems === 0 && <EmptyState icon={ClipboardList} title="Esta ferretería todavía no tiene órdenes." />}
       {orders && orders.items.length > 0 && (
-        <Card>
-          <CardContent>
-            <ul className="divide-y">
-              {orders.items.map((order) => (
-                <li key={order.orderId} className="flex flex-wrap items-center gap-3 py-2">
-                  <div className="mr-auto">
-                    <p className="font-semibold">{order.orderId}</p>
-                    <p className="text-sm text-muted-foreground">{dateTime(order.createdAt)}</p>
-                  </div>
-                  <StatusBadge status={order.status} />
-                  <span className="w-28 text-right font-bold">
-                    {order.total === null ? '—' : money(order.total, order.currency)}
+        <ul className="flex flex-col gap-3">
+          {orders.items.map((order) => (
+            <li key={order.orderId}>
+              <button
+                type="button"
+                onClick={() => onOpen(order.orderId)}
+                className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-card p-4 text-left ring-brand/40 hover:ring-2"
+              >
+                <span className="mr-auto">
+                  <span className="block font-medium">{order.orderId}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {dateTime(order.createdAt)} · {order.lines.length} {order.lines.length === 1 ? 'producto' : 'productos'}
                   </span>
-                  <Button
-                    variant={order.status === 'CREATED' ? 'default' : 'outline'}
-                    size="sm"
-                    className="w-16"
-                    onClick={() => onOpen(order.orderId)}
-                  >
-                    {order.status === 'CREATED' ? 'Pagar' : 'Ver'}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+                </span>
+                <StatusBadge status={order.status} />
+                <span className="ml-auto w-28 text-right text-lg font-semibold sm:ml-0">
+                  {order.total === null ? '—' : money(order.total, order.currency)}
+                </span>
+                <span className="flex w-16 items-center justify-end gap-1 text-sm font-medium text-brand">
+                  {order.status === 'CREATED' ? 'Pagar' : 'Ver'}<ChevronRight className="size-4" aria-hidden />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-      {orders && orders.totalPages > 1 && (
-        <nav aria-label="Páginas" className="mt-4 flex items-center justify-center gap-3">
-          <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</Button>
-          <span className="text-sm">Página {page + 1} de {orders.totalPages}</span>
-          <Button variant="outline" disabled={page + 1 >= orders.totalPages} onClick={() => setPage(page + 1)}>Siguiente</Button>
-        </nav>
-      )}
+      {orders && <Pagination page={orders.page} totalPages={orders.totalPages} onPage={setPage} />}
     </>
   )
 }

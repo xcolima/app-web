@@ -1,10 +1,15 @@
+import { Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ApiError, listNotifications, markAllRead, markRead } from '@/api/client'
 import type { Notification, NotificationPage, Session } from '@/api/types'
+import { EmptyState, ErrorBanner, Loading } from '@/components/Feedback'
+import { notificationLooks } from '@/components/notificationLooks'
+import { PageHeader } from '@/components/PageHeader'
+import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { dateTime } from '@/lib/format'
 import { errorMessage, SESSION_EXPIRED } from '@/lib/messages'
+
 
 interface Props {
   session: Session
@@ -63,55 +68,41 @@ export function NotificationsPage({ session, storeId, unread, onRead, onOpen, on
   }
 
   return (
-    <>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Avisos</h1>
+    <div>
+      <PageHeader title="Avisos" detail={list && (list.unread ? `${list.unread} sin leer` : 'Todo leído')}>
         {list && list.unread > 0 && (
           <Button variant="outline" size="sm" disabled={marking} onClick={() => void readAll()}>
             Marcar todos como leídos
           </Button>
         )}
-      </div>
-      {error && (
-        <div role="alert" className="mb-3 flex items-center gap-3 text-destructive">
-          <p>{error}</p>
-          <Button variant="outline" size="sm" onClick={() => setAttempt(attempt + 1)}>Reintentar</Button>
-        </div>
-      )}
-      {!error && !list && <p className="text-muted-foreground">Cargando…</p>}
-      {list?.totalItems === 0 && <p>Esta ferretería todavía no tiene avisos.</p>}
+      </PageHeader>
+      {error && <ErrorBanner message={error} onRetry={() => setAttempt(attempt + 1)} />}
+      {!error && !list && <div className="flex flex-col gap-3"><Loading count={4} className="h-20" /></div>}
+      {list?.totalItems === 0 && <EmptyState icon={Bell} title="Esta ferretería todavía no tiene avisos." />}
       {list && list.items.length > 0 && (
-        <Card>
-          <CardContent>
-            <ul className="divide-y">
-              {list.items.map((notification) => (
-                <li key={notification.id} className="flex flex-wrap items-center gap-3 py-2">
-                  <span
-                    aria-hidden
-                    className={`size-2 rounded-full ${notification.read ? 'bg-transparent' : 'bg-primary'}`}
-                  />
-                  <div className="mr-auto min-w-0 flex-1">
-                    <p className={notification.read ? 'text-muted-foreground' : 'font-semibold'}>
-                      {notification.title}
-                      {!notification.read && <span className="sr-only"> (sin leer)</span>}
-                    </p>
-                    <p className="text-sm">{notification.message}</p>
-                    <p className="text-sm text-muted-foreground">{dateTime(notification.createdAt)}</p>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => open(notification)}>Ver orden</Button>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <ul className="flex flex-col gap-3">
+          {list.items.map((notification) => {
+            const { icon: Icon, color } = notificationLooks[notification.type]
+            return (
+              <li key={notification.id} className={`flex flex-wrap items-center gap-3 rounded-xl p-4 ${notification.read ? 'bg-card' : 'bg-brand-soft'}`}>
+                <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-full ${color}`}>
+                  <Icon className="size-5" />
+                </span>
+                <div className="mr-auto min-w-0 flex-1">
+                  <p className={notification.read ? 'font-medium' : 'font-semibold'}>
+                    {notification.title}
+                    {!notification.read && <span className="sr-only"> (sin leer)</span>}
+                  </p>
+                  <p className="text-sm">{notification.message}</p>
+                  <p className="text-xs text-muted-foreground">{dateTime(notification.createdAt)}</p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => open(notification)}>Ver orden</Button>
+              </li>
+            )
+          })}
+        </ul>
       )}
-      {list && list.totalPages > 1 && (
-        <nav aria-label="Páginas" className="mt-4 flex items-center justify-center gap-3">
-          <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</Button>
-          <span className="text-sm">Página {page + 1} de {list.totalPages}</span>
-          <Button variant="outline" disabled={page + 1 >= list.totalPages} onClick={() => setPage(page + 1)}>Siguiente</Button>
-        </nav>
-      )}
-    </>
+      {list && <Pagination page={list.page} totalPages={list.totalPages} onPage={setPage} />}
+    </div>
   )
 }

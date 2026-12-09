@@ -1,4 +1,4 @@
-import type { Brand, NotificationPage, Order, OrderPage, ProductPage, Session } from './types'
+import type { NotificationPage, Order, OrderPage, Product, ProductPage, Session } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -32,20 +32,16 @@ export function login(email: string, password: string) {
   })
 }
 
-export function listBrands(token: string, signal?: AbortSignal) {
-  return request<Brand[]>('/brands', { signal }, token)
-}
-
-export interface ProductFilter {
-  storeId: number
-  brandId?: number
-  page: number
-}
-
-export function listProducts(token: string, filter: ProductFilter, signal?: AbortSignal) {
-  const query = new URLSearchParams({ storeId: String(filter.storeId), page: String(filter.page), size: '6' })
-  if (filter.brandId) query.set('brandId', String(filter.brandId))
-  return request<ProductPage>(`/products?${query}`, { signal }, token)
+// The store filters and sorts in the browser, so it loads the whole catalog of the site
+export async function listAllProducts(token: string, storeId: number, signal?: AbortSignal) {
+  const items: Product[] = []
+  for (let page = 0, pages = 1; page < pages; page++) {
+    const query = new URLSearchParams({ storeId: String(storeId), page: String(page), size: '100' })
+    const answer = await request<ProductPage>(`/products?${query}`, { signal }, token)
+    items.push(...answer.items)
+    pages = answer.totalPages
+  }
+  return items
 }
 
 // The key makes a retry safe: the same key never repeats the operation

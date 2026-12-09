@@ -1,10 +1,12 @@
+import { Clock, ShoppingCart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ApiError, createOrder } from '@/api/client'
 import type { Order, Session } from '@/api/types'
 import type { Cart } from '@/cart'
+import { EmptyState, ErrorBanner } from '@/components/Feedback'
+import { PageHeader } from '@/components/PageHeader'
+import { QuantityStepper } from '@/components/QuantityStepper'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { money } from '@/lib/format'
 import { errorMessage, reasonMessage, SESSION_EXPIRED } from '@/lib/messages'
 
@@ -17,6 +19,7 @@ interface Props {
   onKey: (key?: string) => void
   onCreated: (order: Order) => void
   onSending: (sending: boolean) => void
+  onBrowse: () => void
   onLogout: (reason?: string) => void
 }
 
@@ -60,55 +63,72 @@ export function CartPage(props: Props) {
 
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold">Carrito</h1>
-      {cart.lines.length === 0 && <p>Tu carrito está vacío.</p>}
+      <PageHeader title="Carrito" />
+      {cart.lines.length === 0 && (
+        <EmptyState icon={ShoppingCart} title="Tu carrito está vacío.">
+          <Button onClick={props.onBrowse}>Ir al catálogo</Button>
+        </EmptyState>
+      )}
       {cart.lines.length > 0 && (
-        <Card>
-          <CardContent className="flex flex-col gap-3">
-            <ul className="divide-y">
-              {cart.lines.map((line) => (
-                <li key={line.productId} className="flex flex-wrap items-center gap-3 py-2">
-                  <div className="mr-auto">
-                    <p className="font-semibold">{line.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {money(line.price)} · {line.unit} · mínimo {line.minQuantity}
-                    </p>
-                  </div>
-                  <Input
-                    // A new key resets the field when the quantity is corrected
-                    key={line.quantity}
-                    type="number"
-                    aria-label={`Cantidad de ${line.name}`}
-                    className="w-24"
-                    min={line.minQuantity}
-                    max={line.availableStock}
-                    defaultValue={line.quantity}
-                    disabled={sending}
-                    onBlur={(e) => {
-                      const next = Number(e.target.value)
-                      if (next === line.quantity) return
-                      props.onQuantity(line.productId, next)
-                      e.target.value = String(line.quantity)
-                    }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-                  />
-                  <span className="w-28 text-right font-bold">{money(line.price * line.quantity)}</span>
-                  <Button variant="ghost" size="sm" disabled={sending} onClick={() => props.onRemove(line.productId)}>
-                    Quitar
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            {error && <p role="alert" className="text-destructive">{error}</p>}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xl font-bold">Total: {money(total)}</span>
-              <Button disabled={sending} onClick={submit}>{sending ? 'Creando orden…' : 'Crear orden'}</Button>
-            </div>
-            <p className="text-sm text-muted-foreground">
+        <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
+          <ul className="flex flex-col gap-3">
+            {cart.lines.map((line) => (
+              <li key={line.productId} className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4">
+                <div className="mr-auto w-full sm:w-auto sm:flex-1">
+                  <p className="font-medium">{line.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {money(line.price)} · {line.unit} · mínimo {line.minQuantity}
+                  </p>
+                </div>
+                <QuantityStepper
+                  // A new key resets the field when the quantity is corrected
+                  key={line.quantity}
+                  label={line.name}
+                  className="w-32"
+                  min={line.minQuantity}
+                  max={line.availableStock}
+                  defaultValue={line.quantity}
+                  disabled={sending}
+                  onStep={(delta) => props.onQuantity(line.productId, Math.max(line.minQuantity, line.quantity + delta))}
+                  onBlur={(e) => {
+                    const next = Number(e.target.value)
+                    if (next === line.quantity) return
+                    props.onQuantity(line.productId, next)
+                    e.target.value = String(line.quantity)
+                  }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+                />
+                <span className="ml-auto w-28 text-right font-semibold">{money(line.price * line.quantity)}</span>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Quitar ${line.name}`}
+                  title="Quitar"
+                  disabled={sending}
+                  onClick={() => props.onRemove(line.productId)}
+                >
+                  <Trash2 aria-hidden />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <aside className="flex flex-col gap-4 rounded-xl bg-card p-5 lg:sticky lg:top-24">
+            <h2 className="font-semibold">Resumen</h2>
+            <p className="flex justify-between text-sm text-muted-foreground">
+              <span>Productos</span><span>{cart.lines.length}</span>
+            </p>
+            <p className="flex items-baseline justify-between pt-2">
+              <span className="font-semibold">Total</span>
+              <span className="text-2xl font-semibold">{money(total)}</span>
+            </p>
+            {error && <ErrorBanner message={error} />}
+            <Button size="lg" disabled={sending} onClick={submit}>{sending ? 'Creando orden…' : 'Crear orden'}</Button>
+            <p className="flex gap-2 text-sm text-muted-foreground">
+              <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
               Al crear la orden se reserva el stock y tienes 15 minutos para pagarla.
             </p>
-          </CardContent>
-        </Card>
+          </aside>
+        </div>
       )}
     </>
   )

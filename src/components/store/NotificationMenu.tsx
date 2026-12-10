@@ -74,7 +74,7 @@ function Latest({ token, storeId, onRead, onOrder, onAll, onLogout, close }: Pro
           )
         })}
       </ul>
-      <button type="button" onClick={() => { close(); onAll() }} className="mt-2 h-10 w-full rounded-full bg-muted text-sm font-semibold hover:bg-foreground/10">
+      <button type="button" onClick={() => { close(); onAll() }} className="mt-2 h-10 w-full rounded-xl bg-muted text-sm font-semibold hover:bg-foreground/10">
         Ver todos
       </button>
     </>
@@ -89,7 +89,7 @@ export function NotificationMenu(props: Props) {
       align="right"
       panelClass="sm:w-96"
       disabled={disabled}
-      triggerClass="relative grid size-11 shrink-0 place-items-center rounded-full bg-card hover:bg-card/60 disabled:opacity-50"
+      triggerClass="relative grid size-11 shrink-0 place-items-center rounded-xl bg-card hover:bg-card/60 disabled:opacity-50"
       trigger={
         <>
           <Bell className="size-5" aria-hidden />

@@ -91,7 +91,7 @@ export function CatalogPage({ products, error, cart, reorder, filters, productId
                 type="button"
                 aria-label={`Quitar filtro ${chip.label}`}
                 onClick={() => onFilters({ ...filters, ...chip.without })}
-                className="flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand"
+                className="flex items-center gap-1.5 rounded-xl bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand"
               >
                 {chip.label}<X className="size-3.5" aria-hidden />
               </button>

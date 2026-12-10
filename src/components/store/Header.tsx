@@ -39,8 +39,8 @@ function SearchBar({ query, disabled, onSearch }: Pick<Props, 'query' | 'disable
   }
 
   return (
-    <form role="search" onSubmit={submit} className="order-last flex h-11 w-full items-center rounded-full bg-card pl-1 focus-within:ring-[3px] focus-within:ring-ring/40 lg:order-none lg:w-auto lg:flex-1">
-      <button type="submit" aria-label="Buscar" disabled={disabled} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted">
+    <form role="search" onSubmit={submit} className="order-last flex h-11 w-full items-center rounded-xl bg-card pl-1 focus-within:ring-[3px] focus-within:ring-ring/40 lg:order-none lg:w-auto lg:flex-1">
+      <button type="submit" aria-label="Buscar" disabled={disabled} className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted">
         <Search className="size-5" aria-hidden />
       </button>
       <input
@@ -69,7 +69,7 @@ export function Header(props: Props) {
         <Dropdown
           label="Mi cuenta y pedidos"
           disabled={disabled}
-          triggerClass="flex h-11 items-center gap-2 rounded-full bg-card px-4 text-left hover:bg-card/60"
+          triggerClass="flex h-11 items-center gap-2 rounded-xl bg-card px-4 text-left hover:bg-card/60"
           trigger={
             <>
               <UserIcon className="size-5" aria-hidden />
@@ -114,7 +114,7 @@ export function Header(props: Props) {
             disabled={disabled}
             className="order-last w-full lg:order-none lg:w-96"
             panelClass="sm:w-96"
-            triggerClass="flex h-11 w-full items-center gap-2 rounded-full bg-card px-4 text-sm hover:bg-card/60 disabled:opacity-50"
+            triggerClass="flex h-11 w-full items-center gap-2 rounded-xl bg-card px-4 text-sm hover:bg-card/60 disabled:opacity-50"
             prefix={
               <>
                 <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -144,11 +144,11 @@ export function Header(props: Props) {
               disabled={disabled}
               onClick={() => onSection('cart')}
               aria-label={`Carrito: ${lines} productos`}
-              className="flex h-11 items-center gap-2 rounded-full bg-card px-3 text-sm font-semibold hover:bg-card/60 disabled:opacity-50"
+              className="flex h-11 items-center gap-2 rounded-xl bg-card px-3 text-sm font-semibold hover:bg-card/60 disabled:opacity-50"
             >
               <ShoppingBasket className="size-5" aria-hidden />
               <span className="hidden sm:inline">Carrito</span>
-              {lines > 0 && <span aria-hidden className="min-w-5 rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground">{lines}</span>}
+              {lines > 0 && <span aria-hidden className="min-w-5 rounded-xl bg-primary px-1 text-xs leading-5 text-primary-foreground">{lines}</span>}
             </button>
           )}
         </div>

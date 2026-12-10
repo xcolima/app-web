@@ -17,11 +17,11 @@ export function ProductCard({ product, cart, onOpen }: Props) {
       <div className="relative">
         {/* The title button is the keyboard way in; the picture only helps the mouse */}
         <div aria-hidden onClick={onOpen} className={`cursor-pointer ${available ? '' : 'opacity-50'}`}>
-          <ProductImage product={product} className="rounded-2xl" />
+          <ProductImage product={product} className="rounded-xl" />
         </div>
         {available && <QuickAdd product={product} cart={cart} />}
       </div>
-      <Price amount={product.price} className="mt-2 text-xl" />
+      <Price amount={product.price} className="mt-2 text-lg" />
       <h2 className="line-clamp-2 text-sm leading-5">
         <button type="button" onClick={onOpen} className="text-left hover:text-brand">{product.name}</button>
       </h2>

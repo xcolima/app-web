@@ -1,5 +1,5 @@
 import type { Product } from '@/api/types'
-import { categoryImages, counted } from '@/store/categories'
+import { counted } from '@/store/categories'
 
 interface Props {
   products: Product[]
@@ -7,24 +7,25 @@ interface Props {
   onSelect: (category: string) => void
 }
 
+// Flat category chips with the product count
 export function CategoryTiles({ products, selected, onSelect }: Props) {
   const categories = counted(products, (p) => p.category, (p) => p.category)
   return (
     <nav aria-label="Categorías">
-      <ul className="grid grid-cols-4 gap-2 sm:gap-4">
+      <ul className="flex flex-wrap gap-2">
         {categories.map((c) => (
           <li key={c.label}>
             <button
               type="button"
               aria-pressed={selected === c.label}
-              // A second tap on the same tile shows everything again
+              // A second tap on the same chip shows everything again
               onClick={() => onSelect(selected === c.label ? '' : c.label)}
-              className={`flex h-full w-full flex-col items-center gap-1 rounded-2xl px-1 py-3 text-xs font-medium transition-transform hover:-translate-y-0.5 motion-reduce:transform-none sm:text-sm ${
-                selected === c.label ? 'bg-brand-soft text-brand' : 'bg-card'
+              className={`flex h-12 items-center gap-2 rounded-xl px-5 text-base font-semibold ${
+                selected === c.label ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-foreground/5'
               }`}
             >
-              {categoryImages[c.label] && <img src={categoryImages[c.label]} alt="" className="size-14 sm:size-28" />}
               {c.label}
+              <span className="text-sm font-medium opacity-50">{c.count}</span>
             </button>
           </li>
         ))}

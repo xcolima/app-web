@@ -15,7 +15,7 @@ interface Props {
   onChange: (filters: Filters) => void
 }
 
-const trigger = 'flex h-8 items-center gap-1.5 rounded-full bg-card px-3 text-sm font-medium hover:bg-card/60'
+const trigger = 'flex h-8 items-center gap-1.5 rounded-xl bg-card px-3 text-sm font-medium hover:bg-card/60'
 
 const sorts: { value: Sort; label: string }[] = [
   { value: 'name', label: 'Nombre A–Z' },
@@ -77,7 +77,7 @@ export function FilterBar({ products, filters, onChange }: Props) {
         type="button"
         aria-pressed={filters.inStock}
         onClick={() => onChange({ ...filters, inStock: !filters.inStock })}
-        className={filters.inStock ? 'h-8 rounded-full bg-brand-soft px-3 text-sm font-semibold text-brand' : trigger}
+        className={filters.inStock ? 'h-8 rounded-xl bg-brand-soft px-3 text-sm font-semibold text-brand' : trigger}
       >
         Con stock
       </button>

@@ -8,7 +8,7 @@ export interface CartActions {
   onRemove: (productId: number) => void
 }
 
-const side = 'grid size-9 shrink-0 place-items-center rounded-full hover:bg-black/10 disabled:opacity-40'
+const side = 'grid size-9 shrink-0 place-items-center rounded-xl hover:bg-black/10 disabled:opacity-40'
 
 // A round + that adds the minimum order, then turns into a quantity pill
 export function QuickAdd({ product, cart }: { product: Product; cart: CartActions }) {
@@ -20,7 +20,7 @@ export function QuickAdd({ product, cart }: { product: Product; cart: CartAction
         type="button"
         aria-label={`Añadir ${product.minQuantity} de ${product.name}`}
         onClick={() => cart.onQuick(product)}
-        className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-md hover:scale-105"
+        className="absolute top-2 right-2 grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-md hover:scale-105"
       >
         <Plus className="size-5" aria-hidden />
       </button>
@@ -29,7 +29,7 @@ export function QuickAdd({ product, cart }: { product: Product; cart: CartAction
 
   const minimum = quantity <= product.minQuantity
   return (
-    <div className="absolute inset-x-2 top-2 flex items-center justify-between rounded-full bg-primary p-0.5 text-primary-foreground shadow-md">
+    <div className="absolute inset-x-2 top-2 flex items-center justify-between rounded-xl bg-primary p-0.5 text-primary-foreground shadow-md">
       <button
         type="button"
         className={side}

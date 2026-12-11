@@ -5,3 +5,6 @@ dist/
 .idea/
 *.tsbuildinfo
 .openidea/
+
+# local design sources
+design/
